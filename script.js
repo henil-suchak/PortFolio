@@ -439,3 +439,76 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+// Mobile Menu Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+    const mobileMenuOverlay = document.querySelector('.mobile-menu-overlay');
+    const mobileNavLinks = document.querySelector('.mobile-nav-links');
+    const mobileNavLinksItems = document.querySelectorAll('.mobile-nav-links .nav-link');
+    
+    // Toggle mobile menu
+    mobileMenuBtn.addEventListener('click', function() {
+        this.classList.toggle('active');
+        mobileMenuOverlay.classList.toggle('active');
+        mobileNavLinks.classList.toggle('active');
+        document.body.style.overflow = mobileNavLinks.classList.contains('active') ? 'hidden' : '';
+    });
+    
+    // Close mobile menu when clicking overlay
+    mobileMenuOverlay.addEventListener('click', function() {
+        mobileMenuBtn.classList.remove('active');
+        mobileMenuOverlay.classList.remove('active');
+        mobileNavLinks.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+    
+    // Close mobile menu when clicking navigation links
+    mobileNavLinksItems.forEach(link => {
+        link.addEventListener('click', function() {
+            mobileMenuBtn.classList.remove('active');
+            mobileMenuOverlay.classList.remove('active');
+            mobileNavLinks.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    });
+    
+    // Close mobile menu on escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && mobileNavLinks.classList.contains('active')) {
+            mobileMenuBtn.classList.remove('active');
+            mobileMenuOverlay.classList.remove('active');
+            mobileNavLinks.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+    
+    // Update active state for mobile navigation - integrate with main navigation
+    function updateMobileNavActive() {
+        // Get the current active section from the main navigation
+        const activeNavLink = document.querySelector('.nav-links .nav-link.active');
+        if (activeNavLink) {
+            const currentSection = activeNavLink.getAttribute('data-section');
+            mobileNavLinksItems.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-section') === currentSection) {
+                    link.classList.add('active');
+                }
+            });
+        }
+    }
+    
+    // Update mobile nav when main navigation changes
+    const observer = new MutationObserver(updateMobileNavActive);
+    const navLinksContainer = document.querySelector('.nav-links');
+    if (navLinksContainer) {
+        observer.observe(navLinksContainer, { 
+            attributes: true, 
+            subtree: true, 
+            attributeFilter: ['class'] 
+        });
+    }
+    
+    // Initial update
+    updateMobileNavActive();
+});
